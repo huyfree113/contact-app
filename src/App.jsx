@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
 import ContactItem from "./ContactItem";
+import ContactForm from "./ContactForm";
+import "./App.css";
 
 function App() {
+  const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [editingIndex, setEditingIndex] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOrder, setSortOrder] = useState("asc");
   const [contacts, setContacts] = useState(() => {
     try {
       const saved = localStorage.getItem("contacts");
@@ -21,6 +26,17 @@ function App() {
 
   const handleSubmit = (e) => {
   e.preventDefault();
+if (!name.trim() || !phone.trim()) {
+  setError("Name and phone cannot be empty");
+  return;
+}
+
+if (!/^[0-9]+$/.test(phone)) {
+  setError("Phone must contain only numbers");
+  return;
+}
+
+setError("");
 
   if (editingIndex !== null) {
     const updated = [...contacts];
@@ -49,42 +65,69 @@ function App() {
   setEditingIndex(index);
 };
 
-  return (
-    <div style={{ padding: 20 }}>
-      <h1>My Contact App</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+const filteredContacts = contacts
+  .filter((contact) =>
+    contact.name.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+  .slice()
+  .sort((a, b) => {
+    if (sortOrder === "asc") {
+      return a.name.localeCompare(b.name);
+    } else {
+      return b.name.localeCompare(a.name);
+    }
+  });
+
+
+return (
+  <div className="container">
+    <div className="card">
+      <h1>Contact Manager</h1>
+
+      <ContactForm
+        name={name}
+        phone={phone}
+        setName={setName}
+        setPhone={setPhone}
+        handleSubmit={handleSubmit}
+        editingIndex={editingIndex}
+      />
+
+      {error && <p className="error">{error}</p>}
+
+      <div className="controls">
+        <button
+          className="sort-btn"
+          onClick={() =>
+            setSortOrder(sortOrder === "asc" ? "desc" : "asc")
+          }
+        >
+          Sort: {sortOrder === "asc" ? "A → Z" : "Z → A"}
+        </button>
 
         <input
-          placeholder="Phone"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          type="text"
+          placeholder="Search..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="search-input"
         />
+      </div>
 
-        <button type="submit">
-  {editingIndex !== null ? "Update" : "Add"}
-</button>
-
-      </form>
-
-      <ul>
-        {contacts.map((c, index) => (
-  <ContactItem
-    key={index}
-    contact={c}
-    isEditing={editingIndex === index}
-    onDelete={() => handleDelete(index)}
-    onEdit={() => handleEdit(index)}
-  />
-))}
-
+      <ul className="list">
+        {filteredContacts.map((c, index) => (
+          <ContactItem
+            key={index}
+            contact={c}
+            isEditing={editingIndex === index}
+            onDelete={() => handleDelete(index)}
+            onEdit={() => handleEdit(index)}
+          />
+        ))}
       </ul>
     </div>
-  );
+  </div>
+);
 }
 
 export default App;

@@ -1,17 +1,16 @@
 function ContactItem({ contact, onDelete, onEdit, isEditing }) {
   return (
-    <li
-      style={{
-        backgroundColor: isEditing ? "#ffeaa7" : "transparent",
-        padding: "6px",
-        marginBottom: "4px",
-      }}
-    >
-      {contact.name} - {contact.phone}
+    <li className="contact-item">
+  <div>
+    <strong>{contact.name}</strong>
+    <p>{contact.phone}</p>
+  </div>
+  <div>
+    <button onClick={onEdit}>Edit</button>
+    <button onClick={onDelete}>Delete</button>
+  </div>
+</li>
 
-      <button type="button" onClick={onEdit}>Edit</button>
-      <button type="button" onClick={onDelete}>Delete</button>
-    </li>
   );
 }
 
